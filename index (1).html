@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a5b">
+<title>কাজের ডাক | Kajer Dak</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1a2330;--mut:#5d6b7c;--pri:#0b7a5b;--prit:#fff;--bd:#dde3ea;--warn:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1c242d;--tx:#eef2f6;--mut:#9aa8b8;--pri:#2bb58a;--prit:#08150f;--bd:#2e3946;--warn:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Noto Sans Bengali",sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}h2{font-size:18px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;background:var(--pri);color:var(--prit);cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.sm{display:inline-block;width:auto;padding:8px 14px;font-size:14px}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;background:var(--card);color:var(--tx);margin:4px 0 10px}
+label{font-size:14px;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);white-space:nowrap;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}.ok{color:var(--pri);font-weight:600}.warn{color:var(--warn)}
+.tabs{display:flex;gap:8px;margin:8px 0}.tabs .chip{flex:1;text-align:center}
+.row{display:flex;justify-content:space-between;gap:8px}
+.ph{display:flex;gap:6px;margin:6px 0}.ph img{flex:1 1 0;min-width:0;aspect-ratio:1;object-fit:cover;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="rc"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ====== ১. এখানে আপনার Firebase কনফিগ বসান (গাইড দেখুন) ======
+var FB={apiKey:"AIzaSyDnPkee3xUziX6VJL_Jc1MCRG0D7Iw4jSM",authDomain:"kajer-dak-b3ee4.firebaseapp.com",projectId:"kajer-dak-b3ee4",storageBucket:"kajer-dak-b3ee4.firebasestorage.app",messagingSenderId:"537850030743",appId:"1:537850030743:web:f870631babc0faef6857d2"};
+// ================================================================
+var T={
+bn:{app:"কাজের ডাক",phone:"ফোন নম্বর",phoneH:"যেমন 01712345678",sendOtp:"কোড পাঠান",otp:"এসএমএসে আসা কোড",verify:"লগইন করুন",badPhone:"সঠিক ১১ সংখ্যার নম্বর দিন",google:"জিমেইল দিয়ে লগইন",orPhone:"অথবা",iam:"আমি কে?",worker:"আমি চাকরি খুঁজছি",employer:"আমি কর্মী নিতে চাই",logout:"বের হন",all:"সব",knitting:"নিটিং সেকশন",collar:"কলার সেকশন",garments:"গার্মেন্টস সেকশন",need:"জন লাগবে",salary:"বেতন",area:"এলাকা",apply:"আবেদন করুন",applied:"আবেদন করা হয়েছে",name:"আপনার নাম",exp:"অভিজ্ঞতা (বছর)",submit:"জমা দিন",cancel:"বাতিল",noJobs:"এখন কোনো খালি পদ নেই",browse:"খালি পদ",myPosts:"আমার পোস্ট",newPost:"নতুন পোস্ট",factory:"ফ্যাক্টরির নাম",section:"সেকশন",post:"পদ",count:"কতজন লাগবে",sal:"বেতন (খালি রাখলে আলোচনা সাপেক্ষ)",addr:"ঠিকানা / এলাকা",publish:"পোস্ট করুন",fill:"সব ঘর পূরণ করুন",applicants:"আবেদনকারী",close:"পদ পূরণ হয়েছে",closed:"বন্ধ",call:"কল করুন",noPosts:"এখনো কোনো পোস্ট নেই",yrs:"বছর",photos:"ছবি (সর্বোচ্চ ৩টি, ট্যাপ করলে মুছবে)",negot:"আলোচনা সাপেক্ষ",operator:"অপারেটর",load:"লোড হচ্ছে...",noconf:"Firebase কনফিগ বসানো হয়নি। গাইড দেখুন।",wait:"অপেক্ষা করুন...",switchW:"কর্মীর ভূমিকায় যান",switchE:"মালিকের ভূমিকায় যান"},
+en:{app:"Kajer Dak",phone:"Phone number",phoneH:"e.g. 01712345678",sendOtp:"Send code",otp:"Code from SMS",verify:"Log in",badPhone:"Enter a valid 11-digit number",google:"Log in with Gmail",orPhone:"or",iam:"I am a...",worker:"Job seeker",employer:"Employer / Recruiter",logout:"Log out",all:"All",knitting:"Knitting section",collar:"Collar section",garments:"Garments section",need:"needed",salary:"Salary",area:"Area",apply:"Apply",applied:"Applied",name:"Your name",exp:"Experience (years)",submit:"Submit",cancel:"Cancel",noJobs:"No openings right now",browse:"Openings",myPosts:"My posts",newPost:"New post",factory:"Factory name",section:"Section",post:"Post",count:"How many needed",sal:"Salary (blank = negotiable)",addr:"Address / area",publish:"Publish",fill:"Please fill all fields",applicants:"Applicants",close:"Position filled",closed:"Closed",call:"Call",noPosts:"No posts yet",yrs:"yrs",photos:"Photos (max 3, tap to remove)",negot:"Negotiable",operator:"Operator",load:"Loading...",noconf:"Firebase config is missing. See the guide.",wait:"Please wait...",switchW:"Switch to job seeker",switchE:"Switch to employer"}};
+var S={lang:null,user:null,role:null,tab:"list",filter:"all",applyFor:null,err:"",photos:[],jobs:[],mine:[],appsIn:[],appsOut:[],codeSent:false,ready:false,phone:"",busy:false};
+var auth,db,unsubs=[];
+try{S.lang=localStorage.getItem("kdlang")}catch(e){}
+function t(k){return T[S.lang||"bn"][k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function dd(d){var o=d.data();o.id=d.id;return o}
+function err(m){S.err=m||"";S.busy=false;render()}
+function msg(e){return (e&&(e.code||e.message))||"error"}
+function rr(){if(S.applyFor||(S.role=="employer"&&S.tab=="new"))return;render()}
+function setLang(l){S.lang=l;try{localStorage.setItem("kdlang",l)}catch(e){}render()}
+function toggleLang(){setLang(S.lang=="bn"?"en":"bn")}
+function unsubAll(){unsubs.forEach(function(f){f()});unsubs=[]}
+function logout(){unsubAll();auth.signOut()}
+function bar(){return '<div class="bar"><h1>'+t("app")+'</h1><div><button class="chip" onclick="toggleLang()">'+(S.lang=="bn"?"English":"বাংলা")+'</button> <button class="chip" onclick="logout()">'+t("logout")+'</button></div></div>'+(S.role?'<div style="margin:4px 0 8px"><button class="chip" onclick="switchRole()">🔄 '+t(S.role=="worker"?"switchE":"switchW")+'</button></div>':'')}
+// ---- লগইন ----
+function sendOtp(){var p=v("ph");S.phone=p;if(!/^01\d{9}$/.test(p)){err(t("badPhone"));return}
+ try{if(!window.rv)window.rv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"})}catch(e){err(msg(e));return}
+ S.busy=true;S.err=t("wait");render();
+ auth.signInWithPhoneNumber("+88"+p,window.rv).then(function(c){window.cf=c;S.codeSent=true;S.err="";S.busy=false;render()}).catch(function(e){try{window.rv.clear()}catch(x){}window.rv=null;err(msg(e))})}
+function verify(){S.err=t("wait");render();window.cf.confirm(v("otp")).catch(function(e){S.err=msg(e);S.codeSent=true;render()})}
+function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){err(msg(e))})}
+function switchRole(){S.applyFor=null;S.err="";setRole(S.role=="worker"?"employer":"worker")}
+function setRole(r){db.collection("users").doc(S.user.uid).set({role:r,phone:S.user.phoneNumber||"",email:S.user.email||"",createdAt:Date.now()},{merge:true}).then(function(){S.role=r;S.tab=r=="worker"?"list":"mine";start();render()}).catch(function(e){err(msg(e))})}
+// ---- ডেটা শোনা ----
+function start(){unsubAll();var u=S.user.uid;
+ if(S.role=="worker"){
+  unsubs.push(db.collection("jobs").where("open","==",true).onSnapshot(function(s){S.jobs=s.docs.map(dd).sort(function(a,b){return b.createdAt-a.createdAt});rr()},function(e){err(msg(e))}));
+  unsubs.push(db.collection("applications").where("applicantUid","==",u).onSnapshot(function(s){S.appsOut=s.docs.map(dd);rr()},function(e){err(msg(e))}))}
+ else{
+  unsubs.push(db.collection("jobs").where("ownerUid","==",u).onSnapshot(function(s){S.mine=s.docs.map(dd).sort(function(a,b){return b.createdAt-a.createdAt});rr()},function(e){err(msg(e))}));
+  unsubs.push(db.collection("applications").where("ownerUid","==",u).onSnapshot(function(s){S.appsIn=s.docs.map(dd);rr()},function(e){err(msg(e))}))}}
+// ---- কাজ ----
+function setFilter(f){S.filter=f;render()}
+function openApply(id){S.applyFor=id;S.err="";render()}
+function submitApply(){var n=v("an"),e=v("ae"),p=v("aph");if(!n||!e||!/^01\d{9}$/.test(p)){err(t("fill"));return}
+ var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0];if(!j)return;
+ db.collection("applications").add({jobId:j.id,ownerUid:j.ownerUid,applicantUid:S.user.uid,name:n,exp:e,phone:p,createdAt:Date.now()}).then(function(){S.applyFor=null;S.err="";render()}).catch(function(x){err(msg(x))})}
+function publish(){var f=v("pf"),p=v("pp"),c=v("pc"),a=v("pa"),ph=v("pcp");
+ if(!f||!p||!c||!a||!/^01\d{9}$/.test(ph)){err(t("fill"));return}
+ db.collection("jobs").add({factory:f,section:v("psec"),post:p,count:c,salary:v("ps"),area:a,phone:ph,photos:S.photos,open:true,ownerUid:S.user.uid,createdAt:Date.now()}).then(function(){S.photos=[];S.err="";S.tab="mine";render()}).catch(function(x){err(msg(x))})}
+function closeJob(id){db.collection("jobs").doc(id).update({open:false})}
+function pvHtml(){return S.photos.map(function(p,i){return '<img src="'+p+'" onclick="rmPh('+i+')">'}).join("")}
+function rmPh(i){S.photos.splice(i,1);document.getElementById("pv").innerHTML=pvHtml()}
+function addPh(inp){Array.prototype.slice.call(inp.files).forEach(function(f){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){if(S.photos.length>=3)return;var k=Math.min(1,560/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.photos.push(c.toDataURL("image/jpeg",0.55));document.getElementById("pv").innerHTML=pvHtml()};im.src=r.result};r.readAsDataURL(f)});inp.value=""}
+function photoRow(j){var P=(j.photos||[]).filter(function(p){return typeof p=="string"&&p.indexOf("data:image/jpeg;base64,")==0}).slice(0,3);
+ return P.length?'<div class="ph">'+P.map(function(p){return '<img src="'+p+'">'}).join("")+'</div>':''}
+function jobCard(j,worker){
+ var done=S.appsOut.some(function(a){return a.jobId==j.id});
+ var A=S.appsIn.filter(function(a){return a.jobId==j.id});
+ var h='<div class="card">'+photoRow(j)+'<div class="row"><b>'+esc(j.factory)+'</b><span class="tag">'+t(j.section)+'</span></div>'+
+ '<div>'+esc(j.post)+' — <b>'+esc(j.count)+'</b> '+t("need")+'</div>'+
+ '<div class="mut">📞 '+esc(j.phone)+'</div><div class="mut">'+t("salary")+': '+(j.salary?esc(j.salary):t("negot"))+' | '+t("area")+': '+esc(j.area)+'</div>';
+ if(worker){h+=done?'<p class="ok">'+t("applied")+' ✓</p>':'<button class="btn sm" onclick="openApply(\''+esc(j.id)+'\')">'+t("apply")+'</button>';
+  h+=' <a class="btn sm alt" href="tel:'+esc(j.phone)+'">'+t("call")+'</a>'}
+ else{h+='<div class="mut">'+t("applicants")+': '+A.length+(j.open?'':' · <span class="warn">'+t("closed")+'</span>')+'</div>';
+  A.forEach(function(a){h+='<div class="mut">• '+esc(a.name)+' — '+esc(a.exp)+' '+t("yrs")+' — <a href="tel:'+esc(a.phone)+'">'+esc(a.phone)+'</a></div>'});
+  if(j.open)h+='<button class="btn sm alt" onclick="closeJob(\''+esc(j.id)+'\')">'+t("close")+'</button>'}
+ return h+'</div>'}
+function errp(){return S.err?'<p class="warn">'+esc(S.err)+'</p>':''}
+function render(){
+ var h="",A=document.getElementById("app");document.documentElement.lang=S.lang||"bn";
+ if(!S.lang){h='<h1>কাজের ডাক | Kajer Dak</h1><h2>ভাষা বেছে নিন / Choose language</h2><button class="btn" onclick="setLang(\'bn\')">বাংলা</button><button class="btn alt" onclick="setLang(\'en\')">English</button>'}
+ else if(!auth){h=bar()+'<p class="warn">'+t("noconf")+'</p>'}
+ else if(!S.ready){h='<h1>'+t("app")+'</h1><p class="mut">'+t("load")+'</p>'}
+ else if(!S.user){
+  h='<div class="bar"><h1>'+t("app")+'</h1><button class="chip" onclick="toggleLang()">'+(S.lang=="bn"?"English":"বাংলা")+'</button></div><div class="card"><label>'+t("phone")+'</label><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="'+t("phoneH")+'" value="'+esc(S.phone)+'">';
+  if(S.codeSent)h+='<label>'+t("otp")+'</label><input id="otp" inputmode="numeric" maxlength="6"><button class="btn" onclick="verify()">'+t("verify")+'</button>';
+  else h+='<button class="btn" onclick="sendOtp()">'+t("sendOtp")+'</button>';
+  h+=errp()+'</div><p class="mut" style="text-align:center">'+t("orPhone")+'</p><button class="btn alt" onclick="googleLogin()">G &nbsp;'+t("google")+'</button>'}
+ else if(!S.role){h=bar()+'<h2>'+t("iam")+'</h2><button class="btn" onclick="setRole(\'worker\')">'+t("worker")+'</button><button class="btn alt" onclick="setRole(\'employer\')">'+t("employer")+'</button>'+errp()}
+ else if(S.role=="worker"){
+  h=bar();
+  if(S.applyFor){var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0]||{};
+   h+='<div class="card"><b>'+esc(j.factory)+'</b><div class="mut">'+esc(j.post)+'</div><br><label>'+t("name")+'</label><input id="an"><label>'+t("exp")+'</label><input id="ae" inputmode="numeric"><label>'+t("phone")+'</label><input id="aph" type="tel" maxlength="11" value="'+esc(String(S.user.phoneNumber||"").replace("+88",""))+'">'+errp()+'<button class="btn" onclick="submitApply()">'+t("submit")+'</button><button class="btn alt" onclick="S.applyFor=null;S.err=\'\';render()">'+t("cancel")+'</button></div>'}
+  else{
+   h+='<h2>'+t("browse")+'</h2><div class="chips">';
+   ["all","knitting","collar","garments"].forEach(function(f){h+='<button class="chip'+(S.filter==f?' on':'')+'" onclick="setFilter(\''+f+'\')">'+t(f)+'</button>'});
+   h+='</div>'+errp();
+   var L=S.jobs.filter(function(j){return S.filter=="all"||j.section==S.filter});
+   h+=L.length?L.map(function(j){return jobCard(j,true)}).join(""):'<p class="mut">'+t("noJobs")+'</p>'}}
+ else{
+  h=bar()+'<div class="tabs"><button class="chip'+(S.tab=="mine"?' on':'')+'" onclick="S.tab=\'mine\';render()">'+t("myPosts")+'</button><button class="chip'+(S.tab=="new"?' on':'')+'" onclick="S.tab=\'new\';render()">'+t("newPost")+'</button></div>';
+  if(S.tab=="new"){
+   h+='<div class="card"><label>'+t("factory")+'</label><input id="pf"><label>'+t("section")+'</label><select id="psec"><option value="knitting">'+t("knitting")+'</option><option value="collar">'+t("collar")+'</option><option value="garments">'+t("garments")+'</option></select><label>'+t("post")+'</label><input id="pp" value="'+t("operator")+'"><label>'+t("count")+'</label><input id="pc" inputmode="numeric"><label>'+t("sal")+'</label><input id="ps"><label>'+t("addr")+'</label><input id="pa"><label>'+t("phone")+'</label><input id="pcp" type="tel" maxlength="11" value="'+esc(String(S.user.phoneNumber||"").replace("+88",""))+'"><label>'+t("photos")+'</label><input type="file" accept="image/*" multiple onchange="addPh(this)"><div class="ph" id="pv">'+pvHtml()+'</div>'+errp()+'<button class="btn" onclick="publish()">'+t("publish")+'</button></div>'}
+  else{h+=errp()+(S.mine.length?S.mine.map(function(j){return jobCard(j,false)}).join(""):'<p class="mut">'+t("noPosts")+'</p>')}}
+ A.innerHTML=h}
+if(FB.apiKey){
+ firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(function(u){unsubAll();S.user=u;S.role=null;S.codeSent=false;
+  if(!u){S.ready=true;render();return}
+  db.collection("users").doc(u.uid).get().then(function(d){S.role=d.exists?d.data().role:null;S.ready=true;if(S.role){S.tab=S.role=="worker"?"list":"mine";start()}render()}).catch(function(e){S.ready=true;err(msg(e))})})}
+render();
+</script>
+</body>
+</html>
