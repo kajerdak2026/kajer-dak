@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b7a5b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>কাজের ডাক | Kajer Dak</title>
 <style>
 :root{--bg:#f4f6f8;--card:#fff;--tx:#1a2330;--mut:#5d6b7c;--pri:#0b7a5b;--prit:#fff;--bd:#dde3ea;--warn:#b42318}
@@ -12,6 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,"Noto Sans Bengali",sans-serif;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:520px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:8px 0}h2{font-size:18px;margin:16px 0 8px}
+a{color:var(--pri);cursor:pointer}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
 .btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;background:var(--pri);color:var(--prit);cursor:pointer;margin:8px 0;text-align:center;text-decoration:none}
 .btn.alt{background:transparent;color:var(--pri);border:1.5px solid var(--pri)}
@@ -27,112 +31,169 @@ label{font-size:14px;color:var(--mut)}
 .tabs{display:flex;gap:8px;margin:8px 0}.tabs .chip{flex:1;text-align:center}
 .row{display:flex;justify-content:space-between;gap:8px}
 .ph{display:flex;gap:6px;margin:6px 0}.ph img{flex:1 1 0;min-width:0;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.act{display:flex;gap:8px;border-top:1px solid var(--bd);margin-top:10px;padding-top:10px}
+.cm{padding:8px 10px;border-radius:10px;background:var(--bg);margin:6px 0;font-size:14px}
+.rp{margin-left:16px;border-left:3px solid var(--pri)}
+.own{color:var(--pri);font-weight:600;font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div id="rc"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// ====== ১. এখানে আপনার Firebase কনফিগ বসান (গাইড দেখুন) ======
 var FB={apiKey:"AIzaSyDnPkee3xUziX6VJL_Jc1MCRG0D7Iw4jSM",authDomain:"kajer-dak-b3ee4.firebaseapp.com",projectId:"kajer-dak-b3ee4",storageBucket:"kajer-dak-b3ee4.firebasestorage.app",messagingSenderId:"537850030743",appId:"1:537850030743:web:f870631babc0faef6857d2"};
-// ================================================================
 var T={
-bn:{app:"কাজের ডাক",phone:"ফোন নম্বর",phoneH:"যেমন 01712345678",sendOtp:"কোড পাঠান",otp:"এসএমএসে আসা কোড",verify:"লগইন করুন",badPhone:"সঠিক ১১ সংখ্যার নম্বর দিন",google:"জিমেইল দিয়ে লগইন",orPhone:"অথবা",iam:"আমি কে?",worker:"আমি চাকরি খুঁজছি",employer:"আমি কর্মী নিতে চাই",logout:"বের হন",all:"সব",knitting:"নিটিং সেকশন",collar:"কলার সেকশন",garments:"গার্মেন্টস সেকশন",need:"জন লাগবে",salary:"বেতন",area:"এলাকা",apply:"আবেদন করুন",applied:"আবেদন করা হয়েছে",name:"আপনার নাম",exp:"অভিজ্ঞতা (বছর)",submit:"জমা দিন",cancel:"বাতিল",noJobs:"এখন কোনো খালি পদ নেই",browse:"খালি পদ",myPosts:"আমার পোস্ট",newPost:"নতুন পোস্ট",factory:"ফ্যাক্টরির নাম",section:"সেকশন",post:"পদ",count:"কতজন লাগবে",sal:"বেতন (খালি রাখলে আলোচনা সাপেক্ষ)",addr:"ঠিকানা / এলাকা",publish:"পোস্ট করুন",fill:"সব ঘর পূরণ করুন",applicants:"আবেদনকারী",close:"পদ পূরণ হয়েছে",closed:"বন্ধ",call:"কল করুন",noPosts:"এখনো কোনো পোস্ট নেই",yrs:"বছর",photos:"ছবি (সর্বোচ্চ ৩টি, ট্যাপ করলে মুছবে)",negot:"আলোচনা সাপেক্ষ",operator:"অপারেটর",load:"লোড হচ্ছে...",noconf:"Firebase কনফিগ বসানো হয়নি। গাইড দেখুন।",wait:"অপেক্ষা করুন..."},
-en:{app:"Kajer Dak",phone:"Phone number",phoneH:"e.g. 01712345678",sendOtp:"Send code",otp:"Code from SMS",verify:"Log in",badPhone:"Enter a valid 11-digit number",google:"Log in with Gmail",orPhone:"or",iam:"I am a...",worker:"Job seeker",employer:"Employer / Recruiter",logout:"Log out",all:"All",knitting:"Knitting section",collar:"Collar section",garments:"Garments section",need:"needed",salary:"Salary",area:"Area",apply:"Apply",applied:"Applied",name:"Your name",exp:"Experience (years)",submit:"Submit",cancel:"Cancel",noJobs:"No openings right now",browse:"Openings",myPosts:"My posts",newPost:"New post",factory:"Factory name",section:"Section",post:"Post",count:"How many needed",sal:"Salary (blank = negotiable)",addr:"Address / area",publish:"Publish",fill:"Please fill all fields",applicants:"Applicants",close:"Position filled",closed:"Closed",call:"Call",noPosts:"No posts yet",yrs:"yrs",photos:"Photos (max 3, tap to remove)",negot:"Negotiable",operator:"Operator",load:"Loading...",noconf:"Firebase config is missing. See the guide.",wait:"Please wait..."}};
-var S={lang:null,user:null,role:null,tab:"list",filter:"all",applyFor:null,err:"",photos:[],jobs:[],mine:[],appsIn:[],appsOut:[],codeSent:false,ready:false,phone:"",busy:false};
-var auth,db,unsubs=[];
+bn:{app:"কাজের ডাক",tagline:"নিটিং, কলার ও গার্মেন্টস সেকশনের কর্মী ও চাকরির খবর",google:"জিমেইল দিয়ে লগইন",logout:"বের হন",all:"সব",knitting:"নিটিং সেকশন",collar:"কলার সেকশন",garments:"গার্মেন্টস সেকশন",need:"জন লাগবে",salary:"বেতন",area:"এলাকা",apply:"আবেদন করুন",applied:"আবেদন করা হয়েছে",name:"আপনার নাম",exp:"অভিজ্ঞতা (বছর)",submit:"জমা দিন",cancel:"বাতিল",noJobs:"এখন কোনো খালি পদ নেই",viewPosts:"📋 পোস্ট দেখুন",hirePeople:"👷 কর্মী নিয়োগ দিন",newPost:"নতুন পোস্ট",factory:"ফ্যাক্টরির নাম",section:"সেকশন",post:"পদ",count:"কতজন লাগবে",sal:"বেতন (খালি রাখলে আলোচনা সাপেক্ষ)",addr:"ঠিকানা / এলাকা",phone:"ফোন নম্বর",publish:"পোস্ট করুন",fill:"সব ঘর পূরণ করুন (ফোন নম্বর ১১ সংখ্যার)",applicants:"আবেদনকারী",close:"পদ পূরণ হয়েছে",closed:"বন্ধ",call:"কল করুন",noPosts:"এখনো কোনো পোস্ট নেই",yrs:"বছর",photos:"ছবি (সর্বোচ্চ ৩টি, ট্যাপ করলে মুছবে)",negot:"আলোচনা সাপেক্ষ",operator:"অপারেটর",load:"লোড হচ্ছে...",noconf:"Firebase কনফিগ বসানো হয়নি।",notifOn:"🔔 নতুন পোস্টের নোটিফিকেশন চালু করুন",notifNote:"অ্যাপ খোলা বা ব্যাকগ্রাউন্ডে থাকলে নতুন পোস্টের খবর পাবেন",install:"📲 অ্যাপ ইনস্টল করুন",like:"লাইক",comment:"মন্তব্য",writeCmt:"মন্তব্য লিখুন...",writeReply:"উত্তর লিখুন...",send:"পাঠান",reply:"উত্তর দিন",owner:"পোস্টদাতা",views:"জন দেখেছেন",del:"মুছুন",noCmt:"এখনো কোনো মন্তব্য নেই"},
+en:{app:"Kajer Dak",tagline:"Jobs and workers for knitting, collar and garments sections",google:"Log in with Gmail",logout:"Log out",all:"All",knitting:"Knitting section",collar:"Collar section",garments:"Garments section",need:"needed",salary:"Salary",area:"Area",apply:"Apply",applied:"Applied",name:"Your name",exp:"Experience (years)",submit:"Submit",cancel:"Cancel",noJobs:"No openings right now",viewPosts:"📋 View posts",hirePeople:"👷 Hire workers",newPost:"New post",factory:"Factory name",section:"Section",post:"Post",count:"How many needed",sal:"Salary (blank = negotiable)",addr:"Address / area",phone:"Phone number",publish:"Publish",fill:"Fill all fields (phone must be 11 digits)",applicants:"Applicants",close:"Position filled",closed:"Closed",call:"Call",noPosts:"No posts yet",yrs:"yrs",photos:"Photos (max 3, tap to remove)",negot:"Negotiable",operator:"Operator",load:"Loading...",noconf:"Firebase config is missing.",notifOn:"🔔 Turn on new-post alerts",notifNote:"You get alerts while the app is open or in the background",install:"📲 Install app",like:"Like",comment:"Comments",writeCmt:"Write a comment...",writeReply:"Write a reply...",send:"Send",reply:"Reply",owner:"Poster",views:"people viewed",del:"Delete",noCmt:"No comments yet"}};
+var S={lang:null,user:null,view:"browse",filter:"all",applyFor:null,openCmt:null,replyTo:null,err:"",photos:[],jobs:[],mine:[],appsIn:[],appsOut:[],cm:{},ready:false,inst:null};
+var auth,db,unsubs=[],cmUnsubs={},seen={},skip=false,io=null;
 try{S.lang=localStorage.getItem("kdlang")}catch(e){}
-function t(k){return T[S.lang||"bn"][k]||k}
+function lget(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function lset(k,x){try{localStorage.setItem(k,x)}catch(e){}}
+function t(k){return (T[S.lang||"bn"][k])||k}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
 function dd(d){var o=d.data();o.id=d.id;return o}
-function err(m){S.err=m||"";S.busy=false;render()}
+function err(m){S.err=m||"";render()}
 function msg(e){return (e&&(e.code||e.message))||"error"}
-function rr(){if(S.applyFor||(S.role=="employer"&&S.tab=="new"))return;render()}
-function setLang(l){S.lang=l;try{localStorage.setItem("kdlang",l)}catch(e){}render()}
+function uname(){var u=S.user||{};return String(u.displayName||(u.email||"").split("@")[0]||"User").slice(0,40)}
+function rr(){if(S.applyFor||S.view=="new")return;render()}
+function go(x){S.view=x;S.err="";S.applyFor=null;skip=true;render()}
+function setLang(l){S.lang=l;lset("kdlang",l);render()}
 function toggleLang(){setLang(S.lang=="bn"?"en":"bn")}
-function unsubAll(){unsubs.forEach(function(f){f()});unsubs=[]}
+function setFilter(f){S.filter=f;render()}
+function unsubAll(){unsubs.forEach(function(f){f()});unsubs=[];for(var k in cmUnsubs){cmUnsubs[k]()}cmUnsubs={};S.cm={};S.openCmt=null;S.replyTo=null}
 function logout(){unsubAll();auth.signOut()}
-function bar(){return '<div class="bar"><h1>'+t("app")+'</h1><div><button class="chip" onclick="toggleLang()">'+(S.lang=="bn"?"English":"বাংলা")+'</button> <button class="chip" onclick="logout()">'+t("logout")+'</button></div></div>'}
-// ---- লগইন ----
-function sendOtp(){var p=v("ph");S.phone=p;if(!/^01\d{9}$/.test(p)){err(t("badPhone"));return}
- try{if(!window.rv)window.rv=new firebase.auth.RecaptchaVerifier("rc",{size:"invisible"})}catch(e){err(msg(e));return}
- S.busy=true;S.err=t("wait");render();
- auth.signInWithPhoneNumber("+88"+p,window.rv).then(function(c){window.cf=c;S.codeSent=true;S.err="";S.busy=false;render()}).catch(function(e){try{window.rv.clear()}catch(x){}window.rv=null;err(msg(e))})}
-function verify(){S.err=t("wait");render();window.cf.confirm(v("otp")).catch(function(e){S.err=msg(e);S.codeSent=true;render()})}
 function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){err(msg(e))})}
-function setRole(r){db.collection("users").doc(S.user.uid).set({role:r,phone:S.user.phoneNumber||"",email:S.user.email||"",createdAt:Date.now()},{merge:true}).then(function(){S.role=r;S.tab=r=="worker"?"list":"mine";start();render()}).catch(function(e){err(msg(e))})}
+// ---- অ্যাপ ইনস্টল ও নোটিফিকেশন ----
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();S.inst=e;render()});
+window.addEventListener("appinstalled",function(){S.inst=null;render()});
+function installApp(){if(!S.inst)return;S.inst.prompt();S.inst=null;render()}
+function notifBanner(){return (S.user&&("Notification" in window)&&Notification.permission=="default")?'<div class="card"><button class="btn sm" onclick="askNotif()">'+t("notifOn")+'</button><div class="mut">'+t("notifNote")+'</div></div>':''}
+function askNotif(){try{Notification.requestPermission().then(function(){render()})}catch(e){}}
+function notify(j){if(!("Notification" in window)||Notification.permission!="granted"||!navigator.serviceWorker)return;
+ var body=(j.factory||"")+" — "+(j.post||"")+(j.count?" ("+j.count+" "+t("need")+")":"");
+ navigator.serviceWorker.ready.then(function(r){r.showNotification("🔔 "+t("app"),{body:body,icon:"icon-192.png",badge:"icon-192.png",tag:"job-"+(j.createdAt||""),vibrate:[200,100,200]})}).catch(function(){})}
+function bar(){return '<div class="bar"><h1>'+t("app")+'</h1><div><button class="chip" onclick="toggleLang()">'+(S.lang=="bn"?"English":"বাংলা")+'</button>'+(S.user?' <button class="chip" onclick="logout()">'+t("logout")+'</button>':'')+'</div></div>'+(S.inst?'<button class="btn alt" onclick="installApp()">'+t("install")+'</button>':'')+notifBanner()}
 // ---- ডেটা শোনা ----
 function start(){unsubAll();var u=S.user.uid;
- if(S.role=="worker"){
-  unsubs.push(db.collection("jobs").where("open","==",true).onSnapshot(function(s){S.jobs=s.docs.map(dd).sort(function(a,b){return b.createdAt-a.createdAt});rr()},function(e){err(msg(e))}));
-  unsubs.push(db.collection("applications").where("applicantUid","==",u).onSnapshot(function(s){S.appsOut=s.docs.map(dd);rr()},function(e){err(msg(e))}))}
- else{
-  unsubs.push(db.collection("jobs").where("ownerUid","==",u).onSnapshot(function(s){S.mine=s.docs.map(dd).sort(function(a,b){return b.createdAt-a.createdAt});rr()},function(e){err(msg(e))}));
-  unsubs.push(db.collection("applications").where("ownerUid","==",u).onSnapshot(function(s){S.appsIn=s.docs.map(dd);rr()},function(e){err(msg(e))}))}}
-// ---- কাজ ----
-function setFilter(f){S.filter=f;render()}
+ var first=true;
+ function fail(e){err(msg(e))}
+ function byNew(a,b){return b.createdAt-a.createdAt}
+ unsubs.push(db.collection("jobs").where("open","==",true).onSnapshot(function(s){
+  if(!first){s.docChanges().forEach(function(c){if(c.type=="added"&&c.doc.data().ownerUid!=u)notify(c.doc.data())})}
+  first=false;S.jobs=s.docs.map(dd).sort(byNew);rr()},fail));
+ unsubs.push(db.collection("applications").where("applicantUid","==",u).onSnapshot(function(s){S.appsOut=s.docs.map(dd);rr()},fail));
+ unsubs.push(db.collection("jobs").where("ownerUid","==",u).onSnapshot(function(s){S.mine=s.docs.map(dd).sort(byNew);rr()},fail));
+ unsubs.push(db.collection("applications").where("ownerUid","==",u).onSnapshot(function(s){S.appsIn=s.docs.map(dd);rr()},fail))}
+// ---- আবেদন ও পোস্ট ----
 function openApply(id){S.applyFor=id;S.err="";render()}
 function submitApply(){var n=v("an"),e=v("ae"),p=v("aph");if(!n||!e||!/^01\d{9}$/.test(p)){err(t("fill"));return}
- var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0];if(!j)return;
+ var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0];if(!j)return;lset("kdphone",p);
  db.collection("applications").add({jobId:j.id,ownerUid:j.ownerUid,applicantUid:S.user.uid,name:n,exp:e,phone:p,createdAt:Date.now()}).then(function(){S.applyFor=null;S.err="";render()}).catch(function(x){err(msg(x))})}
 function publish(){var f=v("pf"),p=v("pp"),c=v("pc"),a=v("pa"),ph=v("pcp");
- if(!f||!p||!c||!a||!/^01\d{9}$/.test(ph)){err(t("fill"));return}
- db.collection("jobs").add({factory:f,section:v("psec"),post:p,count:c,salary:v("ps"),area:a,phone:ph,photos:S.photos,open:true,ownerUid:S.user.uid,createdAt:Date.now()}).then(function(){S.photos=[];S.err="";S.tab="mine";render()}).catch(function(x){err(msg(x))})}
-function closeJob(id){db.collection("jobs").doc(id).update({open:false})}
+ if(!f||!p||!c||!a||!/^01\d{9}$/.test(ph)){err(t("fill"));return}lset("kdphone",ph);
+ db.collection("jobs").add({factory:f,section:v("psec"),post:p,count:c,salary:v("ps"),area:a,phone:ph,photos:S.photos,open:true,ownerUid:S.user.uid,ownerName:uname(),likes:[],viewers:[],commentCount:0,createdAt:Date.now()}).then(function(){S.photos=[];S.err="";go("hire")}).catch(function(x){err(msg(x))})}
+function closeJob(id){db.collection("jobs").doc(id).update({open:false}).catch(function(e){err(msg(e))})}
 function pvHtml(){return S.photos.map(function(p,i){return '<img src="'+p+'" onclick="rmPh('+i+')">'}).join("")}
 function rmPh(i){S.photos.splice(i,1);document.getElementById("pv").innerHTML=pvHtml()}
 function addPh(inp){Array.prototype.slice.call(inp.files).forEach(function(f){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){if(S.photos.length>=3)return;var k=Math.min(1,560/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.photos.push(c.toDataURL("image/jpeg",0.55));document.getElementById("pv").innerHTML=pvHtml()};im.src=r.result};r.readAsDataURL(f)});inp.value=""}
 function photoRow(j){var P=(j.photos||[]).filter(function(p){return typeof p=="string"&&p.indexOf("data:image/jpeg;base64,")==0}).slice(0,3);
  return P.length?'<div class="ph">'+P.map(function(p){return '<img src="'+p+'">'}).join("")+'</div>':''}
-function jobCard(j,worker){
+// ---- লাইক, মন্তব্য, দেখা ----
+function toggleLike(id){var j=S.jobs.concat(S.mine).filter(function(x){return x.id==id})[0];if(!j)return;var u=S.user.uid,F=firebase.firestore.FieldValue;
+ var on=(j.likes||[]).indexOf(u)>-1;
+ db.collection("jobs").doc(id).update({likes:on?F.arrayRemove(u):F.arrayUnion(u)}).catch(function(e){err(msg(e))})}
+function toggleCmt(id){
+ var old=S.openCmt;
+ if(old&&cmUnsubs[old]){cmUnsubs[old]();delete cmUnsubs[old]}
+ S.replyTo=null;
+ if(old==id){S.openCmt=null;render();return}
+ S.openCmt=id;
+ cmUnsubs[id]=db.collection("jobs").doc(id).collection("comments").orderBy("createdAt").onSnapshot(function(s){S.cm[id]=s.docs.map(dd);rr()},function(e){err(msg(e))});
+ render()}
+function setReply(cid){S.replyTo=S.replyTo==cid?null:cid;render()}
+function sendCmt(jid,pid){var el=document.getElementById(pid?"rin-"+pid:"cin-"+jid);var tx=el?el.value.trim():"";if(!tx)return;
+ var d={uid:S.user.uid,name:uname(),text:tx.slice(0,500),createdAt:Date.now()};if(pid)d.replyTo=pid;
+ var b=db.batch();b.set(db.collection("jobs").doc(jid).collection("comments").doc(),d);
+ b.update(db.collection("jobs").doc(jid),{commentCount:firebase.firestore.FieldValue.increment(1)});
+ b.commit().then(function(){el.value="";if(pid)S.replyTo=null;render()}).catch(function(e){err(msg(e))})}
+function delCmt(jid,cid){var b=db.batch();b.delete(db.collection("jobs").doc(jid).collection("comments").doc(cid));
+ b.update(db.collection("jobs").doc(jid),{commentCount:firebase.firestore.FieldValue.increment(-1)});
+ b.commit().catch(function(e){err(msg(e))})}
+function cmHtml(j){
+ var L=S.cm[j.id]||[],top=L.filter(function(c){return !c.replyTo}),isOwner=S.user.uid==j.ownerUid,h='<div>';
+ if(!L.length)h+='<p class="mut">'+t("noCmt")+'</p>';
+ top.forEach(function(c){
+  h+='<div class="cm"><b>'+esc(c.name)+'</b>'+(c.uid==j.ownerUid?' <span class="own">'+t("owner")+'</span>':'')+'<div>'+esc(c.text)+'</div>';
+  h+='<div class="mut">'+(isOwner?'<a onclick="setReply(\''+c.id+'\')">'+t("reply")+'</a> &nbsp; ':'')+((c.uid==S.user.uid||isOwner)?'<a onclick="delCmt(\''+j.id+'\',\''+c.id+'\')">'+t("del")+'</a>':'')+'</div>';
+  L.filter(function(r){return r.replyTo==c.id}).forEach(function(r){
+   h+='<div class="cm rp"><b>'+esc(r.name)+'</b> <span class="own">'+t("owner")+'</span><div>'+esc(r.text)+'</div>'+((r.uid==S.user.uid||isOwner)?'<div class="mut"><a onclick="delCmt(\''+j.id+'\',\''+r.id+'\')">'+t("del")+'</a></div>':'')+'</div>'});
+  if(S.replyTo==c.id)h+='<div class="rp"><input id="rin-'+c.id+'" placeholder="'+t("writeReply")+'" maxlength="500"><button class="btn sm" onclick="sendCmt(\''+j.id+'\',\''+c.id+'\')">'+t("send")+'</button></div>';
+  h+='</div>'});
+ return h+'<input id="cin-'+j.id+'" placeholder="'+t("writeCmt")+'" maxlength="500"><button class="btn sm" onclick="sendCmt(\''+j.id+'\')">'+t("send")+'</button></div>'}
+function watchViews(){
+ if(io){io.disconnect();io=null}
+ if(S.view!="browse"||!("IntersectionObserver" in window))return;
+ io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)countView(e.target.getAttribute("data-id"))})},{threshold:0.6});
+ document.querySelectorAll("[data-view]").forEach(function(n){io.observe(n)})}
+function countView(id){if(!id||seen[id])return;var j=S.jobs.filter(function(x){return x.id==id})[0];
+ if(!j||j.ownerUid==S.user.uid||(j.viewers||[]).indexOf(S.user.uid)>-1)return;seen[id]=1;
+ db.collection("jobs").doc(id).update({viewers:firebase.firestore.FieldValue.arrayUnion(S.user.uid)}).catch(function(){seen[id]=0})}
+// ---- পোস্টের কার্ড ----
+function jobCard(j,mode){
+ var u=S.user.uid,likes=j.likes||[],liked=likes.indexOf(u)>-1,cc=j.commentCount||0;
  var done=S.appsOut.some(function(a){return a.jobId==j.id});
  var A=S.appsIn.filter(function(a){return a.jobId==j.id});
- var h='<div class="card">'+photoRow(j)+'<div class="row"><b>'+esc(j.factory)+'</b><span class="tag">'+t(j.section)+'</span></div>'+
+ var h='<div class="card" data-id="'+esc(j.id)+'"'+(mode=="browse"?' data-view="1"':'')+'>'+photoRow(j)+
+ '<div class="row"><b>'+esc(j.factory)+'</b><span class="tag">'+t(j.section)+'</span></div>'+
+ '<div class="mut">'+t("owner")+': '+esc(j.ownerName||"")+'</div>'+
  '<div>'+esc(j.post)+' — <b>'+esc(j.count)+'</b> '+t("need")+'</div>'+
- '<div class="mut">📞 '+esc(j.phone)+'</div><div class="mut">'+t("salary")+': '+(j.salary?esc(j.salary):t("negot"))+' | '+t("area")+': '+esc(j.area)+'</div>';
- if(worker){h+=done?'<p class="ok">'+t("applied")+' ✓</p>':'<button class="btn sm" onclick="openApply(\''+esc(j.id)+'\')">'+t("apply")+'</button>';
+ '<div class="mut">📞 <a href="tel:'+esc(j.phone)+'">'+esc(j.phone)+'</a></div>'+
+ '<div class="mut">'+t("salary")+': '+(j.salary?esc(j.salary):t("negot"))+' | '+t("area")+': '+esc(j.area)+'</div>';
+ if(mode=="browse"){
+  h+=done?'<p class="ok">'+t("applied")+' ✓</p>':'<button class="btn sm" onclick="openApply(\''+esc(j.id)+'\')">'+t("apply")+'</button>';
   h+=' <a class="btn sm alt" href="tel:'+esc(j.phone)+'">'+t("call")+'</a>'}
- else{h+='<div class="mut">'+t("applicants")+': '+A.length+(j.open?'':' · <span class="warn">'+t("closed")+'</span>')+'</div>';
+ else{
+  h+='<div class="mut">👁 '+(j.viewers||[]).length+' '+t("views")+' · '+t("applicants")+': '+A.length+(j.open?'':' · <span class="warn">'+t("closed")+'</span>')+'</div>';
   A.forEach(function(a){h+='<div class="mut">• '+esc(a.name)+' — '+esc(a.exp)+' '+t("yrs")+' — <a href="tel:'+esc(a.phone)+'">'+esc(a.phone)+'</a></div>'});
   if(j.open)h+='<button class="btn sm alt" onclick="closeJob(\''+esc(j.id)+'\')">'+t("close")+'</button>'}
+ h+='<div class="act"><button class="chip'+(liked?' on':'')+'" onclick="toggleLike(\''+esc(j.id)+'\')">'+(liked?'❤️':'🤍')+' '+t("like")+' '+likes.length+'</button><button class="chip'+(S.openCmt==j.id?' on':'')+'" onclick="toggleCmt(\''+esc(j.id)+'\')">💬 '+t("comment")+' '+cc+'</button></div>';
+ if(S.openCmt==j.id)h+=cmHtml(j);
  return h+'</div>'}
+function keepVals(){var o={};document.querySelectorAll("#app input,#app select").forEach(function(e){if(e.id&&e.type!="file")o[e.id]=e.value});return o}
+function putVals(o){for(var k in o){var e=document.getElementById(k);if(e&&e.type!="file")e.value=o[k]}}
 function errp(){return S.err?'<p class="warn">'+esc(S.err)+'</p>':''}
 function render(){
  var h="",A=document.getElementById("app");document.documentElement.lang=S.lang||"bn";
  if(!S.lang){h='<h1>কাজের ডাক | Kajer Dak</h1><h2>ভাষা বেছে নিন / Choose language</h2><button class="btn" onclick="setLang(\'bn\')">বাংলা</button><button class="btn alt" onclick="setLang(\'en\')">English</button>'}
  else if(!auth){h=bar()+'<p class="warn">'+t("noconf")+'</p>'}
  else if(!S.ready){h='<h1>'+t("app")+'</h1><p class="mut">'+t("load")+'</p>'}
- else if(!S.user){
-  h='<div class="bar"><h1>'+t("app")+'</h1><button class="chip" onclick="toggleLang()">'+(S.lang=="bn"?"English":"বাংলা")+'</button></div><div class="card"><label>'+t("phone")+'</label><input id="ph" type="tel" inputmode="numeric" maxlength="11" placeholder="'+t("phoneH")+'" value="'+esc(S.phone)+'">';
-  if(S.codeSent)h+='<label>'+t("otp")+'</label><input id="otp" inputmode="numeric" maxlength="6"><button class="btn" onclick="verify()">'+t("verify")+'</button>';
-  else h+='<button class="btn" onclick="sendOtp()">'+t("sendOtp")+'</button>';
-  h+=errp()+'</div><p class="mut" style="text-align:center">'+t("orPhone")+'</p><button class="btn alt" onclick="googleLogin()">G &nbsp;'+t("google")+'</button>'}
- else if(!S.role){h=bar()+'<h2>'+t("iam")+'</h2><button class="btn" onclick="setRole(\'worker\')">'+t("worker")+'</button><button class="btn alt" onclick="setRole(\'employer\')">'+t("employer")+'</button>'+errp()}
- else if(S.role=="worker"){
-  h=bar();
-  if(S.applyFor){var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0]||{};
-   h+='<div class="card"><b>'+esc(j.factory)+'</b><div class="mut">'+esc(j.post)+'</div><br><label>'+t("name")+'</label><input id="an"><label>'+t("exp")+'</label><input id="ae" inputmode="numeric"><label>'+t("phone")+'</label><input id="aph" type="tel" maxlength="11" value="'+esc(String(S.user.phoneNumber||"").replace("+88",""))+'">'+errp()+'<button class="btn" onclick="submitApply()">'+t("submit")+'</button><button class="btn alt" onclick="S.applyFor=null;S.err=\'\';render()">'+t("cancel")+'</button></div>'}
-  else{
-   h+='<h2>'+t("browse")+'</h2><div class="chips">';
-   ["all","knitting","collar","garments"].forEach(function(f){h+='<button class="chip'+(S.filter==f?' on':'')+'" onclick="setFilter(\''+f+'\')">'+t(f)+'</button>'});
-   h+='</div>'+errp();
-   var L=S.jobs.filter(function(j){return S.filter=="all"||j.section==S.filter});
-   h+=L.length?L.map(function(j){return jobCard(j,true)}).join(""):'<p class="mut">'+t("noJobs")+'</p>'}}
+ else if(!S.user){h=bar()+'<p class="mut">'+t("tagline")+'</p><div class="card"><button class="btn" onclick="googleLogin()">G &nbsp;'+t("google")+'</button>'+errp()+'</div>'}
  else{
-  h=bar()+'<div class="tabs"><button class="chip'+(S.tab=="mine"?' on':'')+'" onclick="S.tab=\'mine\';render()">'+t("myPosts")+'</button><button class="chip'+(S.tab=="new"?' on':'')+'" onclick="S.tab=\'new\';render()">'+t("newPost")+'</button></div>';
-  if(S.tab=="new"){
-   h+='<div class="card"><label>'+t("factory")+'</label><input id="pf"><label>'+t("section")+'</label><select id="psec"><option value="knitting">'+t("knitting")+'</option><option value="collar">'+t("collar")+'</option><option value="garments">'+t("garments")+'</option></select><label>'+t("post")+'</label><input id="pp" value="'+t("operator")+'"><label>'+t("count")+'</label><input id="pc" inputmode="numeric"><label>'+t("sal")+'</label><input id="ps"><label>'+t("addr")+'</label><input id="pa"><label>'+t("phone")+'</label><input id="pcp" type="tel" maxlength="11" value="'+esc(String(S.user.phoneNumber||"").replace("+88",""))+'"><label>'+t("photos")+'</label><input type="file" accept="image/*" multiple onchange="addPh(this)"><div class="ph" id="pv">'+pvHtml()+'</div>'+errp()+'<button class="btn" onclick="publish()">'+t("publish")+'</button></div>'}
-  else{h+=errp()+(S.mine.length?S.mine.map(function(j){return jobCard(j,false)}).join(""):'<p class="mut">'+t("noPosts")+'</p>')}}
- A.innerHTML=h}
+  var ph=esc(lget("kdphone"));
+  h=bar()+'<div class="tabs"><button class="chip'+(S.view=="browse"?' on':'')+'" onclick="go(\'browse\')">'+t("viewPosts")+'</button><button class="chip'+(S.view!="browse"?' on':'')+'" onclick="go(\'hire\')">'+t("hirePeople")+'</button></div>';
+  if(S.view=="browse"){
+   if(S.applyFor){var j=S.jobs.filter(function(x){return x.id==S.applyFor})[0]||{};
+    h+='<div class="card"><b>'+esc(j.factory)+'</b><div class="mut">'+esc(j.post)+'</div><br><label>'+t("name")+'</label><input id="an" value="'+esc(uname())+'"><label>'+t("exp")+'</label><input id="ae" inputmode="numeric"><label>'+t("phone")+'</label><input id="aph" type="tel" maxlength="11" value="'+ph+'">'+errp()+'<button class="btn" onclick="submitApply()">'+t("submit")+'</button><button class="btn alt" onclick="S.applyFor=null;S.err=\'\';render()">'+t("cancel")+'</button></div>'}
+   else{
+    h+='<div class="chips">';
+    ["all","knitting","collar","garments"].forEach(function(f){h+='<button class="chip'+(S.filter==f?' on':'')+'" onclick="setFilter(\''+f+'\')">'+t(f)+'</button>'});
+    h+='</div>'+errp();
+    var L=S.jobs.filter(function(x){return x.ownerUid!=S.user.uid&&(S.filter=="all"||x.section==S.filter)});
+    h+=L.length?L.map(function(x){return jobCard(x,"browse")}).join(""):'<p class="mut">'+t("noJobs")+'</p>'}}
+  else if(S.view=="new"){
+   h+='<div class="card"><label>'+t("factory")+'</label><input id="pf"><label>'+t("section")+'</label><select id="psec"><option value="knitting">'+t("knitting")+'</option><option value="collar">'+t("collar")+'</option><option value="garments">'+t("garments")+'</option></select><label>'+t("post")+'</label><input id="pp" value="'+t("operator")+'"><label>'+t("count")+'</label><input id="pc" inputmode="numeric"><label>'+t("sal")+'</label><input id="ps"><label>'+t("addr")+'</label><input id="pa"><label>'+t("phone")+'</label><input id="pcp" type="tel" maxlength="11" value="'+ph+'"><label>'+t("photos")+'</label><input type="file" accept="image/*" multiple onchange="addPh(this)"><div class="ph" id="pv">'+pvHtml()+'</div>'+errp()+'<button class="btn" onclick="publish()">'+t("publish")+'</button><button class="btn alt" onclick="go(\'hire\')">'+t("cancel")+'</button></div>'}
+  else{h+='<button class="btn" onclick="go(\'new\')">+ '+t("newPost")+'</button>'+errp()+(S.mine.length?S.mine.map(function(x){return jobCard(x,"mine")}).join(""):'<p class="mut">'+t("noPosts")+'</p>')}
+ }
+ var kv=skip?{}:keepVals();skip=false;
+ A.innerHTML=h;putVals(kv);watchViews()}
 if(FB.apiKey){
  firebase.initializeApp(FB);auth=firebase.auth();db=firebase.firestore();
- auth.onAuthStateChanged(function(u){unsubAll();S.user=u;S.role=null;S.codeSent=false;
-  if(!u){S.ready=true;render();return}
-  db.collection("users").doc(u.uid).get().then(function(d){S.role=d.exists?d.data().role:null;S.ready=true;if(S.role){S.tab=S.role=="worker"?"list":"mine";start()}render()}).catch(function(e){S.ready=true;err(msg(e))})})}
+ auth.onAuthStateChanged(function(u){unsubAll();S.user=u;S.ready=true;S.view="browse";if(u)start();render()})}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
 render();
 </script>
 </body>
